@@ -1,0 +1,1323 @@
+# Experience Tracker
+## Product Development Plan and Technical Roadmap
+
+**Version:** 2.0  
+**Date:** 2 December 2026  
+**Initial MVP launch:** 23 December 2026  
+**Roadmap period:** December 2026 – December 2027  
+**Status:** Approved working baseline
+
+---
+
+# 1. Product vision
+
+Experience Tracker is a personal development and experience-tracking platform that helps individuals set challenges, record meaningful activities, measure progress and reflect on their experiences.
+
+The initial product will support a personal 2027 Opportunities & Experiences Challenge. Over time, it will evolve into a multi-user platform where individuals can manage multiple challenges, maintain private activity records and selectively publish their experiences.
+
+The platform will also expose a documented REST API that can support independent client applications, including a future native mobile application.
+
+## 1.1 Long-term vision
+
+The platform should eventually support:
+
+- Individuals managing multiple personal challenges.
+- Flexible goals, categories and milestones.
+- Private activity tracking and reflections.
+- Public profiles and selectively published experiences.
+- Progress visualisations and historical summaries.
+- Independent web and mobile applications.
+- Secure API access for authorised third-party clients.
+- Potential shared challenges and workspaces in a later phase.
+
+## 1.2 Product principles
+
+1. **Personal first, extensible by design:** Build a useful personal application before introducing multi-user complexity.
+2. **API-centred architecture:** Business rules and data access belong in the backend.
+3. **Privacy by default:** Private information must never be exposed through public endpoints.
+4. **User data ownership:** Users should eventually be able to export and delete their data.
+5. **Flexible challenges:** The application must not be hardcoded around one particular challenge.
+6. **Meaningful progress:** Encourage intentional actions and reflection rather than activity volume alone.
+7. **Incremental delivery:** Every development phase should produce a working and demonstrable result.
+8. **Sustainable development:** The project must accommodate employment, studies and other commitments.
+
+---
+
+# 2. Product scope and capabilities
+
+The application will eventually consist of three main areas.
+
+## 2.1 Public website
+
+The public website provides a user's public-facing presence.
+
+Features:
+
+- Public profile and introduction.
+- Personal objectives and active challenges.
+- Challenge progress and statistics.
+- Public activity timeline.
+- Selected reflections and milestones.
+- Project and portfolio showcase.
+- Links to blogs and social platforms.
+- Public progress visualisations.
+
+## 2.2 Private dashboard
+
+The private dashboard allows authenticated users to manage their personal development activities.
+
+Features:
+
+- Create and manage challenges.
+- Define challenge goals and categories.
+- Record activities and experiences.
+- Write reflections.
+- Create and manage milestones.
+- Control activity visibility.
+- View progress and historical summaries.
+- Manage profile information.
+
+## 2.3 API platform
+
+The API will be the central interface through which applications interact with the platform.
+
+Responsibilities:
+
+- User and profile management.
+- Challenge and activity management.
+- Progress calculations.
+- Authentication and authorisation.
+- Resource ownership and data isolation.
+- Public and private data access.
+- API documentation and versioning.
+
+The Angular application will be the first API consumer. A future mobile application will consume the same API independently.
+
+## 2.4 Out of scope for the initial release
+
+The following features will not be implemented during the December MVP:
+
+- Authentication and registration.
+- Multi-user functionality.
+- Mobile applications.
+- Subscription payments.
+- Social media publishing integrations.
+- Notifications and email campaigns.
+- Teams and collaborative challenges.
+- Third-party API access.
+- Advanced analytics and AI recommendations.
+
+These features will be considered in later phases based on actual requirements.
+
+---
+
+# 3. Technology stack
+
+| Area | Technology |
+|---|---|
+| Frontend | Angular 16+ |
+| Frontend architecture | Standalone components |
+| State management | Angular Signals and RxJS |
+| Backend | C# / ASP.NET Core .NET 10 |
+| API | REST |
+| API documentation | OpenAPI |
+| Database | PostgreSQL 14+ |
+| ORM | Entity Framework Core |
+| Database provider | Npgsql |
+| Backend unit tests | xUnit |
+| Integration tests | xUnit and PostgreSQL |
+| Frontend tests | Angular testing tools |
+| Source control | Git and GitHub |
+| CI/CD | GitHub Actions |
+| Frontend hosting | GitHub Pages |
+| Backend hosting | Azure App Service F1 initially |
+| Database hosting | Neon PostgreSQL Free initially |
+
+## 3.1 Architecture
+
+Use a modular monolith.
+
+The application should have clear separation of concerns without introducing microservices, distributed messaging or unnecessary infrastructure.
+
+Proposed backend solution:
+
+```text
+server/
+├── src/
+│   ├── ExperienceTracker.Domain/
+│   ├── ExperienceTracker.Application/
+│   ├── ExperienceTracker.Infrastructure/
+│   └── ExperienceTracker.Api/
+│
+└── tests/
+    ├── ExperienceTracker.UnitTests/
+    └── ExperienceTracker.IntegrationTests/
+```
+
+Proposed frontend structure:
+
+```text
+client/
+└── experience-tracker-web/
+    └── src/
+        └── app/
+            ├── core/
+            ├── shared/
+            ├── features/
+            │   ├── portfolio/
+            │   ├── challenges/
+            │   ├── activities/
+            │   ├── progress/
+            │   └── dashboard/
+            └── layout/
+```
+
+The structure should evolve naturally as functionality grows. Avoid creating abstractions simply to make the architecture appear more sophisticated.
+
+---
+
+# 4. Domain model
+
+The domain model must support different challenges without hardcoding the 2027 challenge into the application.
+
+## 4.1 Core entities
+
+| Entity | Responsibility |
+|---|---|
+| User | Represents an individual account. |
+| Profile | Stores public-facing information and preferences. |
+| Challenge | Represents an individual user's challenge. |
+| Category | Classifies activities within a challenge. |
+| Activity | Records an action or experience. |
+| Goal | Defines a measurable target. |
+| Milestone | Represents a significant achievement. |
+| Reflection | Stores reflections associated with a challenge or activity. |
+
+These represent logical domain responsibilities. The implementation should not introduce a separate table for every concept without considering its actual requirements.
+
+## 4.2 Entity relationships
+
+The intended relationships are:
+
+- A user can own multiple challenges.
+- Each challenge belongs to one user.
+- A challenge can contain multiple activities.
+- An activity belongs to one challenge.
+- A challenge can have multiple categories.
+- A challenge can have multiple goals and milestones.
+- A challenge can have multiple reflections.
+- A reflection can optionally be associated with an activity.
+- A milestone can optionally reference an activity.
+- A user can maintain a public profile.
+
+Conceptually:
+
+```text
+User
+ ├── Profile
+ │
+ ├── Challenge
+ │    ├── Categories
+ │    ├── Goals
+ │    ├── Activities
+ │    │    └── Reflections
+ │    ├── Reflections
+ │    └── Milestones
+ │         └── Optional Activity reference
+ │
+ └── Challenge
+      └── ...
+```
+
+## 4.3 Activity
+
+An Activity represents an intentional action or experience.
+
+Proposed properties:
+
+- Id
+- ChallengeId
+- Title
+- Description
+- CategoryId
+- ActivityDate
+- Outcome
+- Visibility
+- EvidenceUrl
+- CreatedAt
+- UpdatedAt
+
+An activity can represent:
+
+- A job application.
+- A networking conversation.
+- A blog publication.
+- A social experience.
+- A fitness activity.
+- A new experience.
+- A personal achievement.
+
+These are categories or activity classifications, not necessarily separate domain entities.
+
+## 4.4 Reflection
+
+Reflection will be a separate entity rather than a string property directly on Activity.
+
+This allows users to write reflections at two levels:
+
+1. Challenge-level reflection.
+2. Activity-level reflection.
+
+Proposed properties:
+
+- Id
+- ChallengeId
+- Optional ActivityId
+- Content
+- CreatedAt
+- UpdatedAt
+- Visibility
+
+ChallengeId is required. ActivityId is optional.
+
+A reflection linked to an activity must reference an activity belonging to the same challenge.
+
+## 4.5 Milestone
+
+Milestone will also be a separate entity.
+
+A milestone represents a significant achievement rather than an ordinary activity.
+
+Examples:
+
+- Completing 50 meaningful activities.
+- Publishing a first technical video.
+- Completing a particular challenge.
+- Securing a new job.
+- Achieving an important personal goal.
+
+Proposed properties:
+
+- Id
+- ChallengeId
+- Title
+- Description
+- AchievedAt
+- Optional ActivityId
+- CreatedAt
+
+An optional ActivityId allows a milestone to reference an activity without requiring every milestone to be generated from an activity.
+
+Do not use an `IsMilestone` boolean on Activity. The two concepts have different responsibilities.
+
+## 4.6 Visibility and privacy
+
+Initially support:
+
+- **Private:** Only the owner can access the resource.
+- **Public:** Anyone can access the published resource through appropriate public functionality.
+
+Unlisted sharing can be considered later.
+
+Ownership and visibility must remain separate concepts:
+
+- Ownership determines who controls the resource.
+- Visibility determines who is allowed to view it.
+
+The backend must enforce both.
+
+---
+
+# 5. Future multi-user architecture
+
+Multi-user support is an important long-term requirement, but it will not be implemented during the initial release.
+
+## 5.1 Individual ownership
+
+Initially, each user's challenges and associated data will belong to that individual account.
+
+The platform will use a shared application and database rather than creating a separate API or database for every user.
+
+The intended future model is:
+
+```text
+User A
+ ├── Challenge A1
+ ├── Challenge A2
+ └── Activities
+
+User B
+ ├── Challenge B1
+ └── Activities
+
+User C
+ ├── Challenge C1
+ ├── Challenge C2
+ └── Activities
+```
+
+## 5.2 Tenant and workspace distinction
+
+Do not introduce a Tenant or Workspace entity simply because the application is expected to support multiple users.
+
+Individual account ownership is sufficient initially.
+
+If shared challenges, teams or organisations become a genuine requirement, introduce a separate tenant/workspace model.
+
+This avoids coupling every personal challenge to an organisation concept.
+
+## 5.3 Data isolation requirements
+
+When multi-user support is implemented:
+
+- Every private resource must have an identifiable owner.
+- Challenges must belong to their owners.
+- Activities must be accessible through their owning challenges.
+- The API must derive ownership from the authenticated identity.
+- Client-supplied UserId values must never be trusted.
+- Every update and delete operation must verify ownership.
+- Public queries must return only explicitly published information.
+
+Use EF Core global query filters where appropriate, together with explicit resource-level authorisation checks.
+
+Global filters are defence in depth, not a replacement for authorisation.
+
+Security tests must verify that one user cannot access or modify another user's resources.
+
+---
+
+# 6. API architecture and standards
+
+The API must be independent of Angular.
+
+## 6.1 API versioning
+
+Use versioned routes from the beginning:
+
+```text
+/api/v1/challenges
+/api/v1/activities
+/api/v1/categories
+/api/v1/goals
+/api/v1/milestones
+/api/v1/reflections
+/api/v1/profiles
+/api/v1/progress
+```
+
+## 6.2 API design requirements
+
+- Use request and response DTOs.
+- Never expose EF Core entities directly.
+- Use consistent HTTP status codes.
+- Implement structured error responses.
+- Implement request validation.
+- Support pagination on collection endpoints.
+- Support appropriate filtering and sorting.
+- Accept CancellationToken in asynchronous operations.
+- Avoid exposing private information through public endpoints.
+- Maintain backward compatibility within a published API version.
+
+## 6.3 OpenAPI documentation
+
+The API must publish an OpenAPI specification.
+
+Documentation should include:
+
+- Available endpoints.
+- HTTP methods.
+- Request and response schemas.
+- Query parameters.
+- Error responses.
+- Authentication requirements.
+- Pagination behaviour.
+- Example requests and responses.
+
+Use ASP.NET Core's built-in OpenAPI support as the starting point.
+
+## 6.4 Independent client support
+
+A mobile application must be able to use the API without knowing anything about Angular or the backend's internal implementation.
+
+The API must own:
+
+- Business rules.
+- Validation.
+- Authorisation.
+- Data access.
+- Progress calculations.
+
+The web and mobile applications should both use the same API contracts.
+
+---
+
+# 7. Development roadmap
+
+## Phase 0 — Project foundation
+
+**Target:** 2–6 December 2026
+
+**Objective:** Establish the project and get a minimal Angular application deployed.
+
+### Tasks
+
+- [ ] Create a new GitHub repository.
+- [ ] Initialise Git.
+- [ ] Create the Angular application.
+- [ ] Establish the initial project structure.
+- [ ] Configure `.gitignore`.
+- [ ] Create the initial README.
+- [ ] Create `docs/roadmap.md`.
+- [ ] Configure GitHub Actions for frontend builds.
+- [ ] Configure GitHub Pages deployment.
+- [ ] Create a placeholder homepage.
+- [ ] Verify public deployment.
+
+### Acceptance criteria
+
+- The application builds successfully.
+- The repository is pushed to GitHub.
+- GitHub Actions builds the frontend.
+- GitHub Pages serves the application.
+- The README explains the project.
+
+**Deliverable:** A publicly accessible project foundation.
+
+---
+
+## Phase 1 — Public MVP
+
+**Target:** 7–23 December 2026
+
+**Objective:** Launch a polished public portfolio and 2027 challenge tracker.
+
+No backend or database work will be undertaken in this phase.
+
+### 1.1 Public profile
+
+- [ ] Create homepage.
+- [ ] Add introduction and developer profile.
+- [ ] Add selected skills and experience.
+- [ ] Add selected portfolio projects.
+- [ ] Add GitHub and LinkedIn links.
+
+### 1.2 Challenge overview
+
+- [ ] Explain the 2027 Opportunities & Experiences Challenge.
+- [ ] Display the annual target.
+- [ ] Explain the challenge categories.
+- [ ] Explain what qualifies as a completed activity.
+- [ ] Explain the difference between activities and milestones.
+
+### 1.3 Progress dashboard
+
+- [ ] Display total activities completed.
+- [ ] Display annual target progress.
+- [ ] Display progress by category.
+- [ ] Display monthly activity counts.
+- [ ] Display selected milestones.
+
+### 1.4 Activity timeline
+
+- [ ] Display selected public activities.
+- [ ] Display relevant dates.
+- [ ] Display selected reflections.
+- [ ] Link to external content where applicable.
+
+### 1.5 Data source
+
+Use a structured JSON file stored in the repository.
+
+The JSON should represent public content for the MVP.
+
+It must not become a binding contract for the eventual API or dictate database structure.
+
+Keep the JSON understandable and maintainable. Do not build a mock backend.
+
+### 1.6 Quality assurance
+
+- [ ] Test mobile responsiveness.
+- [ ] Test desktop layouts.
+- [ ] Test navigation.
+- [ ] Test external links.
+- [ ] Add page titles and basic metadata.
+- [ ] Check accessibility basics.
+- [ ] Verify the production build.
+- [ ] Verify GitHub Pages deployment.
+
+### Acceptance criteria
+
+A visitor must be able to:
+
+1. Understand the purpose of the project.
+2. Read about the challenge.
+3. View overall progress.
+4. View category and monthly progress.
+5. Explore selected activities and milestones.
+6. Access relevant professional content.
+
+The application must work on mobile and desktop.
+
+**Deliverable:** Public MVP launched by 23 December 2026.
+
+### Scope protection
+
+If the deadline becomes difficult, prioritise the core experience and cut secondary visual enhancements.
+
+Do not delay launch to implement advanced charts, animations, elaborate project sections or additional integrations.
+
+---
+
+## Phase 2 — Backend planning and domain design
+
+**Target:** January 2027
+
+**Objective:** Prepare the backend implementation without creating unnecessary pressure alongside the Task Manager project.
+
+January is a planning and design phase, not a commitment to complete the backend.
+
+### Tasks
+
+- [ ] Review the public MVP and identify lessons.
+- [ ] Finalise the domain model.
+- [ ] Define Challenge, Activity, Reflection and Milestone relationships.
+- [ ] Define domain invariants.
+- [ ] Define the initial database model.
+- [ ] Define API resource responsibilities.
+- [ ] Review the modular monolith structure.
+- [ ] Create an initial backend implementation backlog.
+- [ ] Record important architectural decisions.
+- [ ] Review Azure and Neon free-tier constraints.
+
+### Architecture documentation
+
+Create or update:
+
+- `docs/architecture.md`
+- `docs/domain-model.md`
+
+Add Architecture Decision Records only for meaningful decisions.
+
+Examples:
+
+- Hosting approach.
+- Authentication provider.
+- Multi-user ownership model.
+- Database strategy.
+
+### Acceptance criteria
+
+- Domain relationships are documented.
+- Core business rules are identified.
+- Database responsibilities are understood.
+- The initial API backlog is ready.
+- No unnecessary backend complexity has been introduced.
+
+**Deliverable:** Approved backend implementation plan.
+
+---
+
+## Phase 3 — Backend and database foundation
+
+**Target:** February 2027, with flexibility to continue into March.
+
+**Objective:** Establish the backend architecture and persistence layer.
+
+### 3.1 Solution setup
+
+- [ ] Create .NET 10 solution.
+- [ ] Create Domain project.
+- [ ] Create Application project.
+- [ ] Create Infrastructure project.
+- [ ] Create API project.
+- [ ] Create UnitTests project.
+- [ ] Create IntegrationTests project.
+- [ ] Configure project references.
+- [ ] Configure dependency injection.
+
+### 3.2 Database setup
+
+- [ ] Configure PostgreSQL.
+- [ ] Configure Npgsql.
+- [ ] Configure EF Core.
+- [ ] Create DbContext.
+- [ ] Configure entity relationships.
+- [ ] Configure indexes and constraints.
+- [ ] Create initial migrations.
+- [ ] Verify database creation and migration.
+
+### 3.3 Domain implementation
+
+- [ ] Implement Challenge.
+- [ ] Implement Activity.
+- [ ] Implement Category.
+- [ ] Implement Goal.
+- [ ] Implement Reflection.
+- [ ] Implement Milestone.
+- [ ] Implement Profile where required.
+
+### 3.4 Application layer
+
+- [ ] Define repository abstractions.
+- [ ] Define application service/use-case interfaces.
+- [ ] Implement challenge operations.
+- [ ] Implement activity operations.
+- [ ] Implement progress calculations.
+- [ ] Implement reflection operations.
+- [ ] Implement milestone operations.
+- [ ] Define DTOs.
+- [ ] Add validation.
+
+### 3.5 Testing
+
+- [ ] Unit-test domain rules.
+- [ ] Unit-test progress calculations.
+- [ ] Unit-test application services.
+- [ ] Integration-test persistence.
+- [ ] Test invalid requests and data constraints.
+
+### Testing infrastructure decision
+
+Use an ephemeral PostgreSQL instance for CI integration tests, such as Testcontainers or a PostgreSQL service provided by GitHub Actions.
+
+Do not make automated builds dependent on Neon availability or free-tier compute usage.
+
+### Acceptance criteria
+
+- All projects build successfully.
+- Database migrations execute correctly.
+- Domain rules have meaningful unit tests.
+- Persistence has integration test coverage.
+- The API can use the application and infrastructure layers.
+
+**Deliverable:** Working backend and database foundation.
+
+---
+
+## Phase 4 — API implementation and web integration
+
+**Target:** March 2027
+
+**Objective:** Expose the core functionality through a documented REST API and connect Angular to it.
+
+### 4.1 API implementation
+
+- [ ] Implement `/api/v1` routing.
+- [ ] Implement challenge endpoints.
+- [ ] Implement activity endpoints.
+- [ ] Implement category endpoints.
+- [ ] Implement goal endpoints.
+- [ ] Implement milestone endpoints.
+- [ ] Implement reflection endpoints.
+- [ ] Implement progress endpoints.
+- [ ] Implement public profile endpoints where appropriate.
+- [ ] Implement structured error responses.
+- [ ] Implement validation.
+- [ ] Implement pagination and filtering.
+
+### 4.2 Public and private data boundaries
+
+- [ ] Define public resource queries.
+- [ ] Define private resource queries.
+- [ ] Ensure public responses contain only published fields.
+- [ ] Ensure private information cannot leak through nested responses.
+- [ ] Add integration tests for visibility rules.
+
+### 4.3 Frontend integration
+
+- [ ] Introduce Angular API services.
+- [ ] Configure environment-specific API base URLs.
+- [ ] Replace static JSON with API data where appropriate.
+- [ ] Implement loading and error states.
+- [ ] Preserve responsive layouts.
+- [ ] Test API integration.
+
+### 4.4 CORS and configuration
+
+- [ ] Configure development CORS origins.
+- [ ] Configure production CORS origins.
+- [ ] Use named CORS policies.
+- [ ] Ensure preflight requests work.
+- [ ] Avoid wildcard origins when credentials are involved.
+- [ ] Store configuration outside source code where appropriate.
+
+### 4.5 Public response caching
+
+- [ ] Identify appropriate public endpoints.
+- [ ] Define cache headers.
+- [ ] Ensure private responses are not publicly cached.
+- [ ] Ensure cached responses contain only public information.
+- [ ] Test cache behaviour.
+
+### 4.6 OpenAPI
+
+- [ ] Publish OpenAPI documentation.
+- [ ] Document endpoint contracts.
+- [ ] Document request and response examples.
+- [ ] Document error responses.
+- [ ] Document authentication requirements where applicable.
+
+### Acceptance criteria
+
+- Angular consumes the backend API.
+- Core operations work through HTTP.
+- The API is independently testable.
+- Public responses do not expose private information.
+- CORS works for approved frontend origins.
+- OpenAPI documentation is available.
+
+**Deliverable:** A working web application backed by a documented API.
+
+---
+
+## Phase 5 — Authentication and multi-user support
+
+**Target:** April–May 2027
+
+**Objective:** Introduce user accounts and enforce data ownership.
+
+This phase introduces the most important security boundary in the application.
+
+### 5.1 Identity and authentication
+
+- [ ] Evaluate established identity providers.
+- [ ] Select an authentication solution.
+- [ ] Implement user sign-in.
+- [ ] Implement sign-out.
+- [ ] Implement access-token validation.
+- [ ] Map external identity subjects to internal User records.
+- [ ] Implement authenticated API endpoints.
+- [ ] Protect private frontend routes.
+
+Do not implement custom password storage or token management without a strong reason.
+
+Authentication must support the eventual independent mobile client. The identity provider and token flow should be selected with both web and mobile usage in mind.
+
+### 5.2 User ownership
+
+- [ ] Introduce User entity.
+- [ ] Introduce internal UserId.
+- [ ] Associate challenges with users.
+- [ ] Ensure activities belong to authorised challenges.
+- [ ] Associate profiles with users.
+- [ ] Introduce authenticated-user context.
+- [ ] Ensure ownership is derived from verified identity claims.
+
+Never trust a UserId supplied by the frontend as proof of ownership.
+
+### 5.3 Data isolation
+
+- [ ] Introduce appropriate EF Core global query filters.
+- [ ] Implement explicit resource authorisation checks.
+- [ ] Verify ownership on updates.
+- [ ] Verify ownership on deletes.
+- [ ] Verify ownership on reads.
+- [ ] Test cross-user access attempts.
+- [ ] Test nested resource access.
+- [ ] Test public/private boundaries.
+
+### 5.4 Frontend functionality
+
+- [ ] Add login screens.
+- [ ] Add registration or account onboarding if supported by the identity provider.
+- [ ] Add logout.
+- [ ] Add private dashboard.
+- [ ] Allow challenge management.
+- [ ] Allow activity management.
+- [ ] Allow reflection management.
+- [ ] Allow milestone management.
+- [ ] Allow visibility management.
+
+### Acceptance criteria
+
+- Two independent users can use the application.
+- Each user can create and manage their own challenges.
+- Users cannot access or modify another user's private resources.
+- Public resources remain accessible according to visibility rules.
+- Security tests cover cross-user access.
+
+**Deliverable:** A secure multi-user application.
+
+---
+
+## Phase 6 — Public profiles and personalisation
+
+**Target:** June–July 2027
+
+**Objective:** Allow users to selectively publish their development journey.
+
+### Tasks
+
+- [ ] Create public profile pages.
+- [ ] Allow profile customisation.
+- [ ] Allow users to publish selected challenges.
+- [ ] Allow users to publish selected activities.
+- [ ] Add public milestone views.
+- [ ] Add challenge progress visualisations.
+- [ ] Add category-level progress.
+- [ ] Add public profile URLs.
+- [ ] Add visibility previews.
+- [ ] Protect private reflections.
+- [ ] Add appropriate sharing metadata.
+
+### Acceptance criteria
+
+A user can maintain a private personal tracker while publishing selected challenges, activities and milestones.
+
+**Deliverable:** Public personal-development profiles.
+
+---
+
+## Phase 7 — API maturity and independent client support
+
+**Target:** August–September 2027
+
+**Objective:** Prepare the API for independent applications.
+
+A mobile application is not required to complete this phase. The API must first be mature and independently usable.
+
+### 7.1 API maturity
+
+- [ ] Review API contracts.
+- [ ] Review versioning strategy.
+- [ ] Publish OpenAPI documentation.
+- [ ] Document authentication flows.
+- [ ] Document pagination and filtering.
+- [ ] Document error handling.
+- [ ] Add appropriate rate limiting.
+- [ ] Add request logging.
+- [ ] Add monitoring.
+- [ ] Review API performance.
+- [ ] Test exposed resources.
+
+### 7.2 External client access
+
+- [ ] Verify that API functionality does not depend on Angular.
+- [ ] Document how clients obtain and supply access tokens.
+- [ ] Define appropriate scopes or permissions if needed.
+- [ ] Separate public read-only access from authenticated operations.
+- [ ] Document breaking-change policies.
+- [ ] Prepare an independent API integration guide.
+
+### 7.3 Mobile proof of concept
+
+Evaluate the mobile technology when this phase begins.
+
+Possible choices:
+
+- .NET MAUI.
+- Kotlin for native Android.
+- React Native.
+- Flutter.
+
+Do not choose a technology simply because it is already familiar. Consider the mobile requirements, maintenance effort and the existing backend stack.
+
+The first proof of concept should support:
+
+- User authentication.
+- Retrieving challenges.
+- Viewing progress.
+- Creating an activity.
+- Viewing the activity timeline.
+
+The mobile client must use the documented REST API.
+
+### Acceptance criteria
+
+An independent client can authenticate and perform core operations without sharing frontend or backend implementation code.
+
+**Deliverable:** API ready for independent client applications, with a mobile proof of concept if time permits.
+
+---
+
+## Phase 8 — Product maturity and expansion
+
+**Target:** October–December 2027
+
+**Objective:** Improve the platform based on actual usage and feedback.
+
+Potential features:
+
+- [ ] User data export.
+- [ ] Account deletion.
+- [ ] Challenge templates.
+- [ ] Shared challenges and workspaces.
+- [ ] Notifications and reminders.
+- [ ] Additional analytics.
+- [ ] Activity evidence attachments.
+- [ ] Third-party integrations.
+- [ ] Developer onboarding for external API users.
+- [ ] Improved observability.
+
+These features are candidates, not guaranteed deliverables.
+
+Prioritise them based on demonstrated user needs.
+
+**Deliverable:** A more mature platform and a prioritised 2028 roadmap.
+
+---
+
+# 8. Engineering standards
+
+These standards apply throughout the project.
+
+## 8.1 Code quality
+
+- Keep controllers and API endpoints thin.
+- Keep business rules out of Angular components.
+- Keep domain logic independent of infrastructure.
+- Use dependency injection appropriately.
+- Use DTOs to isolate API contracts.
+- Prefer composition over unnecessary inheritance.
+- Avoid unnecessary abstractions.
+- Maintain clear naming and consistent conventions.
+
+## 8.2 Testing strategy
+
+| Test type | Purpose |
+|---|---|
+| Unit tests | Domain rules and application logic |
+| Integration tests | Database and API behaviour |
+| Frontend tests | Components and user interactions |
+| Security tests | Ownership and visibility enforcement |
+| End-to-end tests | Important complete user journeys |
+
+Tests should be added alongside the functionality they verify.
+
+Security tests become particularly important during multi-user implementation.
+
+## 8.3 Security requirements
+
+The API must eventually address:
+
+- Authentication.
+- Object-level authorisation.
+- Property-level authorisation.
+- Input validation.
+- Rate limiting.
+- Secure configuration.
+- Sensitive-data exposure.
+- Logging without leaking secrets.
+- Account and data lifecycle management.
+
+Every endpoint that accepts a resource identifier must verify that the caller is permitted to access that resource.
+
+## 8.4 CI/CD
+
+Maintain separate frontend and backend GitHub Actions workflows.
+
+**Frontend workflow:**
+
+1. Install dependencies.
+2. Build Angular.
+3. Run frontend tests.
+4. Deploy to GitHub Pages.
+
+**Backend workflow:**
+
+1. Restore dependencies.
+2. Build .NET solution.
+3. Run unit tests.
+4. Start PostgreSQL for integration tests.
+5. Run integration tests.
+6. Publish deployment artifacts.
+7. Deploy when appropriate.
+8. Verify deployment health.
+
+Use path filters so backend changes do not unnecessarily trigger frontend deployment and vice versa.
+
+Deployment verification must account for application startup delays and transient failures.
+
+---
+
+# 9. Hosting and cost strategy
+
+The target recurring hosting budget is R0 per month.
+
+## 9.1 Proposed architecture
+
+```text
+                  Web Browser
+                       |
+                       v
+              Angular Application
+                  GitHub Pages
+                       |
+                       v
+              ASP.NET Core REST API
+                Azure App Service
+                       |
+                       v
+               PostgreSQL Database
+                      Neon
+
+               Future Mobile App
+                       |
+                       v
+                Same REST API
+```
+
+The Task Manager and Experience Tracker should maintain separate databases and application configurations, even if they share suitable hosting infrastructure.
+
+## 9.2 Azure App Service F1
+
+Use F1 initially for experimentation and development.
+
+Known limitations include:
+
+- Restricted daily CPU usage.
+- Limited memory and storage.
+- No financially backed SLA.
+- Potential cold-start delays.
+- Restrictions on custom domains and other production capabilities.
+
+Acceptance criteria:
+
+- Application starts after inactivity.
+- Health checks tolerate transient startup delays.
+- Deployment checks use bounded retries.
+- API operation remains within free-tier limits.
+- No paid Azure resources are introduced accidentally.
+
+Do not treat F1 as production-grade hosting.
+
+## 9.3 Neon PostgreSQL Free
+
+Use Neon for hosted PostgreSQL.
+
+The free plan has compute, storage and branch limits. Compute can scale to zero after inactivity.
+
+Acceptance criteria:
+
+- Database connections handle wake-up delays.
+- Connection failures are handled appropriately.
+- Automated tests do not depend on Neon availability.
+- Database usage is monitored.
+- Development and test environments are separated.
+
+## 9.4 Testing database strategy
+
+Use ephemeral PostgreSQL for automated integration testing.
+
+Preferred options:
+
+- Testcontainers.
+- PostgreSQL service in GitHub Actions.
+
+Neon should be used for deployed development or staging environments, not as a dependency of every CI build.
+
+## 9.5 Cost controls
+
+- Monitor Azure resource usage.
+- Avoid paid services unless explicitly approved.
+- Keep database projects separate.
+- Review free-tier limitations before introducing new features.
+- Reassess hosting before opening the platform to significant external usage.
+
+Free-tier availability is a development constraint, not a guarantee of long-term production capacity.
+
+---
+
+# 10. Documentation strategy
+
+Documentation should support implementation rather than become a separate workload.
+
+Maintain the following documents progressively:
+
+| Document | When to create or update |
+|---|---|
+| README.md | Day one |
+| docs/roadmap.md | Day one |
+| docs/architecture.md | When backend architecture begins |
+| docs/domain-model.md | During domain design |
+| docs/api-guidelines.md | During API implementation |
+| docs/security.md | During authentication design |
+| docs/adr/ | When meaningful architectural decisions arise |
+
+Architecture Decision Records should be used for decisions with meaningful long-term consequences, such as:
+
+- Authentication provider.
+- Hosting strategy.
+- Multi-user ownership approach.
+- Tenant/workspace architecture.
+- API versioning strategy.
+
+Do not create documentation simply to satisfy a checklist.
+
+---
+
+# 11. Git workflow
+
+Use GitHub from day one.
+
+## 11.1 Branch strategy
+
+- `main` — stable, deployable code.
+- `feature/<feature-name>` — new functionality.
+- `fix/<issue-name>` — bug fixes.
+- `docs/<change-name>` — documentation.
+
+## 11.2 Feature workflow
+
+1. Create a branch from main.
+2. Implement one coherent feature.
+3. Build and test locally.
+4. Commit meaningful changes.
+5. Push the branch.
+6. Open a pull request.
+7. Review the implementation.
+8. Merge into main.
+9. Verify deployment where applicable.
+
+Each major feature should be implemented through small, reviewable pull requests.
+
+## 11.3 Definition of done
+
+A feature is complete when:
+
+- Acceptance criteria are satisfied.
+- The implementation builds.
+- Relevant tests pass.
+- No known regressions have been introduced.
+- Documentation is updated where necessary.
+- The pull request is reviewed and merged.
+
+---
+
+# 12. Milestone summary
+
+| Milestone | Target | Outcome |
+|---|---|---|
+| M0 — Foundation | 6 Dec 2026 | Repository and deployment pipeline |
+| M1 — Public MVP | 23 Dec 2026 | Public portfolio and challenge tracker |
+| M2 — Domain design | Jan 2027 | Approved backend and domain plan |
+| M3 — Backend foundation | Feb–Mar 2027 | Domain, database and core API |
+| M4 — API integration | Mar 2027 | Angular connected to backend |
+| M5 — Multi-user | Apr–May 2027 | Authentication and data isolation |
+| M6 — Public profiles | Jun–Jul 2027 | User-controlled public sharing |
+| M7 — External API readiness | Aug–Sep 2027 | Independent API client support |
+| M8 — Product maturity | Oct–Dec 2027 | User-driven improvements |
+
+These dates are planning targets. The Task Manager project, employment and study commitments take priority when necessary.
+
+---
+
+# 13. Scope protection
+
+The biggest risk is attempting to build the long-term product before delivering the initial application.
+
+Apply the following rules:
+
+1. Do not introduce authentication during the December MVP.
+2. Do not implement multi-user support before the personal tracker works.
+3. Do not build a mobile application before the API is stable.
+4. Do not introduce teams or workspaces without a real requirement.
+5. Do not introduce microservices.
+6. Do not implement custom identity management without a compelling reason.
+7. Do not allow advanced visual features to delay the MVP.
+8. Do not allow free-tier hosting constraints to dictate unnecessary architectural complexity.
+9. Do not let the Experience Tracker prevent the existing Task Manager project from progressing.
+10. Prioritise working functionality over speculative future features.
+
+## 13.1 Decisions to make early
+
+- Challenges are independent domain entities.
+- Activities belong to challenges.
+- Reflections are separate entities.
+- Milestones are separate entities.
+- Ownership and visibility are distinct.
+- Personal information is not hardcoded throughout the application.
+- Business rules belong in the backend.
+- API contracts are independent of database entities.
+- The API must support independent clients.
+
+## 13.2 Decisions to defer
+
+- Identity provider selection.
+- Workspace and organisation architecture.
+- Subscription model.
+- Third-party API access policies.
+- Mobile framework.
+- Advanced notification infrastructure.
+- Separate database per tenant versus shared database.
+
+Make these decisions when the corresponding phase begins.
+
+---
+
+# 14. Immediate execution plan
+
+The immediate objective is to launch the public MVP by 23 December 2026.
+
+### December priorities
+
+**2–6 December**
+- Create repository.
+- Set up Angular.
+- Configure GitHub Actions.
+- Deploy placeholder application.
+
+**7–13 December**
+- Build public profile.
+- Build challenge overview.
+- Implement category and progress sections.
+- Establish responsive layouts.
+
+**14–20 December**
+- Implement activity timeline.
+- Add selected reflections and milestones.
+- Add professional content links.
+- Complete accessibility and functional checks.
+
+**21–23 December**
+- Polish the application.
+- Verify mobile and desktop layouts.
+- Verify deployment.
+- Launch.
+
+**24–31 December**
+- Buffer and recovery.
+- Record lessons learned.
+- Prepare January backlog.
+
+### January priorities
+
+- Resume the existing Task Manager project.
+- Review Experience Tracker MVP feedback.
+- Finalise domain and backend architecture.
+- Prepare the backend implementation backlog.
+- Avoid committing to a full backend delivery while balancing both projects.
+
+---
+
+# 15. Definition of success
+
+## By December 2026
+
+- Public website is launched.
+- Challenge information is accessible.
+- Progress can be displayed.
+- Selected experiences can be shared.
+- Application is responsive and deployed.
+
+## By mid-2027
+
+- Backend and database are operational.
+- Core challenge and activity workflows work through the API.
+- Authentication and multi-user support are implemented.
+- Users have secure ownership of their information.
+- Public profiles respect visibility settings.
+
+## By December 2027
+
+- The application supports multiple users.
+- Users can manage multiple challenges.
+- Private and public data boundaries are enforced.
+- The API is versioned and documented.
+- An independent client can use the API.
+- Automated testing and deployment are established.
+- The product has a clear path towards mobile and other integrations.
+
+The goal is to build a coherent, maintainable product in stages. Each phase must deliver real value, demonstrate sound engineering and establish the foundation for the next phase.
+
+**The December MVP is the first product release, not a prototype that must be discarded. The subsequent phases should evolve it into the larger platform without compromising the original simplicity and usefulness.**
