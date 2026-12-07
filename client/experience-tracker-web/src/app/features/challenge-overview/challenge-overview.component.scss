@@ -1,0 +1,104 @@
+
+:host {
+  display: block;
+}
+
+.challenge-section {
+  padding: 5rem 2rem;
+  background: #fff;
+}
+
+.challenge-content {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.challenge-section h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+
+.challenge-section h2 span {
+  color: #467b65;
+}
+
+.challenge-intro {
+  max-width: 650px;
+  margin: 1.5rem 0 2.5rem;
+  color: #63716b;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.challenge-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.challenge-stat {
+  padding: 1.5rem;
+  border: 1px solid #e1e8e3;
+  border-radius: 1rem;
+  background: #f7faf7;
+}
+
+.stat-value {
+  margin: 0;
+  color: #173f35;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.stat-label {
+  margin: 0.5rem 0 0;
+  color: #63716b;
+  font-size: 0.9rem;
+}
+
+.challenge-plan {
+  padding: 2rem;
+  border: 1px solid #e1e8e3;
+  border-radius: 1rem;
+}
+
+.challenge-plan-heading h3 {
+  margin: 0.75rem 0 1rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+
+.challenge-plan > p,
+.challenge-plan li {
+  color: #63716b;
+  line-height: 1.75;
+}
+
+.challenge-plan ul {
+  padding-left: 1.25rem;
+}
+
+.challenge-note {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e1e8e3;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .challenge-section {
+    padding: 4rem 1.25rem;
+  }
+
+  .challenge-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .challenge-plan {
+    padding: 1.5rem;
+  }
+}
