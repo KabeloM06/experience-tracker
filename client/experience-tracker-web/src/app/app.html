@@ -1,14 +1,14 @@
-
 <header class="site-header">
-  <a class="brand" href="#" aria-label="Experience Tracker homepage">
+  <a class="brand" routerLink="/" aria-label="Experience Tracker homepage">
     <span class="brand-mark">ET</span>
     <span>Experience Tracker</span>
   </a>
 
   <nav aria-label="Main navigation">
-    <a href="#about">About</a>
-    <a href="#challenge">Challenge</a>
-    <a href="#projects">Projects</a>
+    <a routerLink="/" fragment="about">About</a>
+    <a routerLink="/" fragment="challenge">Challenge</a>
+    <a routerLink="/" fragment="projects">Projects</a>
+    <a routerLink="/progress">Progress</a>
     <a
       href="https://github.com/KabeloM06"
       target="_blank"
@@ -20,110 +20,7 @@
 </header>
 
 <main>
-  <section class="hero" id="about">
-    <div class="hero-content">
-      <p class="eyebrow">FULL-STACK DEVELOPER</p>
-
-      <h1>
-        Building software.<br />
-        <span>Growing through experience.</span>
-      </h1>
-
-      <p class="intro">
-        I'm Kabelo Maswanganye, a full-stack developer interested in
-        building practical, maintainable applications and continuously
-        improving through real-world projects.
-      </p>
-
-      <p class="intro">
-        I work with Angular, ASP.NET Core and PostgreSQL, focusing on
-        clean architecture, meaningful business logic and reliable
-        software.
-      </p>
-
-      <div class="hero-actions">
-        <a class="button button-primary" href="#projects">
-          Explore my projects
-        </a>
-
-        <a
-          class="button button-secondary"
-          href="https://github.com/KabeloM06"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Visit GitHub
-        </a>
-      </div>
-    </div>
-
-    <aside class="hero-card" aria-label="Current focus">
-      <p class="card-label">CURRENT FOCUS</p>
-      <h2>Building in public</h2>
-      <p>
-        Developing projects, documenting what I learn and creating
-        opportunities through consistent effort.
-      </p>
-
-      <div class="focus-divider"></div>
-
-      <p class="card-label">TECHNOLOGIES</p>
-      <div class="technology-list">
-        <span>Angular</span>
-        <span>ASP.NET Core</span>
-        <span>PostgreSQL</span>
-        <span>Azure</span>
-      </div>
-    </aside>
-  </section>
-
-  <app-challenge-overview></app-challenge-overview>
-
-  <section class="projects-section" id="projects">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">SELECTED WORK</p>
-        <h2>Projects I'm building</h2>
-      </div>
-
-      <p>
-        Learning through the process of designing, building and
-        deploying software.
-      </p>
-    </div>
-
-    <div class="project-grid">
-      <article class="project-card">
-        <div class="project-number">01</div>
-        <p class="project-status">IN DEVELOPMENT</p>
-        <h3>Experience Tracker</h3>
-        <p>
-          A personal development platform for tracking opportunities,
-          experiences, challenges and progress throughout 2027.
-        </p>
-        <div class="project-tags">
-          <span>Angular</span>
-          <span>TypeScript</span>
-          <span>GitHub Pages</span>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div class="project-number">02</div>
-        <p class="project-status">IN DEVELOPMENT</p>
-        <h3>Task Manager</h3>
-        <p>
-          A task management application exploring business rules,
-          task priorities, completion tracking and backend architecture.
-        </p>
-        <div class="project-tags">
-          <span>Angular</span>
-          <span>ASP.NET Core</span>
-          <span>PostgreSQL</span>
-        </div>
-      </article>
-    </div>
-  </section>
+  <router-outlet></router-outlet>
 </main>
 
 <footer class="site-footer">

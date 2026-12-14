@@ -1,0 +1,222 @@
+<section class="dashboard">
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">2027 OPPORTUNITIES & EXPERIENCES</p>
+      <h1>Your progress, in perspective.</h1>
+      <p class="dashboard-intro">
+        A year of trying, learning, building and connecting.
+      </p>
+    </div>
+
+    <div class="challenge-period">
+      <span>CHALLENGE PERIOD</span>
+      <strong>11 January – 5 December 2027</strong>
+      <span>{{ challenge.activeWeeks }} active weeks ·
+        {{ challenge.plannedRestWeeks }} planned rest weeks</span>
+    </div>
+  </header>
+
+  <section class="status-banner"
+    [class.status-upcoming]="challengeStatus === 'upcoming'"
+    [class.status-active]="challengeStatus === 'active'"
+    [class.status-completed]="challengeStatus === 'completed'"
+    aria-live="polite">
+
+    @if (challengeStatus === 'upcoming') {
+      <div>
+        <strong>The challenge hasn't started yet.</strong>
+        <p>
+          The journey begins on 11 January 2027.
+          This dashboard will track progress as experiences are recorded.
+        </p>
+      </div>
+    } @else if (challengeStatus === 'active') {
+      <div>
+        <strong>Your challenge is underway.</strong>
+        <p>
+          Every experience counts. Keep showing up, trying new things
+          and documenting the journey.
+        </p>
+      </div>
+    } @else {
+      <div>
+        <strong>The challenge period has ended.</strong>
+        <p>
+          The year of opportunities and experiences is complete.
+          Here's a look at what was achieved.
+        </p>
+      </div>
+    }
+  </section>
+
+  <section class="summary-grid" aria-label="Challenge summary">
+    <article class="summary-card">
+      <p class="summary-label">ACTIVITIES COMPLETED</p>
+      <strong class="summary-value">
+        {{ totalActivities() }} / {{ challenge.annualTarget }}
+      </strong>
+      <p class="summary-description">Recorded experiences</p>
+    </article>
+
+    <article class="summary-card">
+      <p class="summary-label">ANNUAL PROGRESS</p>
+      <strong class="summary-value">
+        {{ displayedProgress().toFixed(1) }}%
+      </strong>
+      <p class="summary-description">Of the annual target</p>
+    </article>
+
+    <article class="summary-card">
+      <p class="summary-label">ACTIVITIES REMAINING</p>
+      <strong class="summary-value">
+        {{ remainingActivities() }}
+      </strong>
+      <p class="summary-description">To reach the annual target</p>
+    </article>
+
+    <article class="summary-card">
+      <p class="summary-label">ACTIVE WEEKS</p>
+      <strong class="summary-value">
+        {{ challenge.activeWeeks }}
+      </strong>
+      <p class="summary-description">
+        Across the challenge period
+      </p>
+    </article>
+  </section>
+
+  <section class="dashboard-section overall-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">THE BIG PICTURE</p>
+        <h2>Overall progress</h2>
+      </div>
+      <strong>{{ totalActivities() }} of {{ challenge.annualTarget }}</strong>
+    </div>
+
+    <div
+      class="progress-track"
+      role="progressbar"
+      [attr.aria-valuenow]="displayedProgress()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-label]="'Annual target progress: ' + displayedProgress().toFixed(1) + '%'">
+      <div
+        class="progress-fill"
+        [style.width.%]="displayedProgress()">
+      </div>
+    </div>
+
+    <p class="section-description">
+      {{ remainingActivities() }} activities remain to reach the
+      annual target of {{ challenge.annualTarget }}.
+    </p>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">FIVE AREAS OF GROWTH</p>
+        <h2>Activity distribution</h2>
+      </div>
+    </div>
+
+    <p class="section-description">
+      How recorded activities are distributed across the five
+      challenge categories.
+    </p>
+
+    <div class="category-list">
+      @for (category of categoryProgress(); track category.id) {
+        <article class="category-item">
+          <div class="category-heading">
+            <div>
+              <h3>{{ category.name }}</h3>
+              <p>{{ category.description }}</p>
+            </div>
+
+            <strong>{{ category.count }}</strong>
+          </div>
+
+          <div
+            class="category-track"
+            role="progressbar"
+            [attr.aria-valuenow]="category.percentage"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-label]="category.name + ' share of recorded activities'">
+            <div
+              class="category-fill"
+              [style.width.%]="category.percentage">
+            </div>
+          </div>
+
+          <span class="category-percentage">
+            {{ category.percentage.toFixed(1) }}% of activities
+          </span>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">2027 ACTIVITY OVERVIEW</p>
+        <h2>Monthly activity</h2>
+      </div>
+    </div>
+
+    <p class="section-description">
+      Activities recorded throughout the calendar year.
+      The challenge ends on 5 December 2027.
+    </p>
+
+    <div class="monthly-grid">
+      @for (month of monthlyProgress(); track month.month) {
+        <article class="month-card">
+          <span class="month-name">{{ month.shortName }}</span>
+          <strong>{{ month.count }}</strong>
+          <span class="month-caption">
+            {{ month.count === 1 ? 'activity' : 'activities' }}
+          </span>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="dashboard-section milestones-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">IMPORTANT MOMENTS</p>
+        <h2>Milestones</h2>
+      </div>
+      <strong>{{ milestones().length }}</strong>
+    </div>
+
+    @if (milestones().length > 0) {
+      <div class="milestone-list">
+        @for (milestone of milestones(); track milestone.id) {
+          <article class="milestone-card">
+            <div>
+              <h3>{{ milestone.title }}</h3>
+              <p>{{ milestone.description }}</p>
+            </div>
+
+            <span>
+              {{ milestone.achievedDate ?? 'Date pending' }}
+            </span>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h3>No milestones recorded yet.</h3>
+        <p>
+          Significant achievements and turning points will appear here
+          as the challenge progresses.
+        </p>
+      </div>
+    }
+  </section>
+</section>
