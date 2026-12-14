@@ -1,9 +1,8 @@
-
 import { Component } from '@angular/core';
-import { ChallengeOverviewComponent } from './features/challenge-overview/challenge-overview.component';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [ChallengeOverviewComponent],
+  imports: [RouterLink, RouterOutlet],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
