@@ -11,6 +11,8 @@ export interface ActivityCategory {
   description: string;
 }
 
+export type ActivityVisibility = 'private' | 'public';
+
 export interface Activity {
   id: string;
   title: string;
@@ -18,6 +20,10 @@ export interface Activity {
   categoryId: ActivityCategoryId;
   activityDate: string;
   outcome: string;
+  visibility: ActivityVisibility;
+  evidenceUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Milestone {
