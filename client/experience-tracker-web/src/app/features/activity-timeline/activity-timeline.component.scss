@@ -1,0 +1,168 @@
+:host {
+  display: block;
+}
+
+.activity-section {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 5rem 2rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 1.25rem;
+  color: #467b65;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+}
+
+.section-heading > p {
+  max-width: 420px;
+  color: #63716b;
+  line-height: 1.7;
+}
+
+.activity-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.activity-card {
+  padding: 1.75rem 2rem;
+  border: 1px solid #e1e8e3;
+  border-radius: 1rem;
+  background: #fff;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.activity-card:hover {
+  border-color: #b8cec0;
+  transform: translateY(-2px);
+}
+
+.activity-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.activity-category {
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.4rem;
+  background: #f0f5f1;
+  color: #467b65;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.activity-meta time {
+  color: #75847c;
+  font-size: 0.8rem;
+}
+
+.activity-card h3 {
+  margin: 1.25rem 0 0.5rem;
+  color: #173f35;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+
+.activity-description,
+.activity-outcome {
+  color: #63716b;
+  line-height: 1.75;
+}
+
+.activity-outcome {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+.activity-outcome strong {
+  color: #173f35;
+}
+
+.evidence-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #467b65;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.evidence-link:hover {
+  text-decoration: underline;
+}
+
+.empty-state {
+  padding: 3rem 2rem;
+  border: 1px dashed #cbd8ce;
+  border-radius: 1rem;
+  background: #f7faf7;
+  text-align: center;
+}
+
+.empty-state h3 {
+  margin: 0 0 0.75rem;
+  color: #173f35;
+  font-size: 1.35rem;
+}
+
+.empty-state p {
+  max-width: 480px;
+  margin: 0 auto;
+  color: #63716b;
+  line-height: 1.75;
+}
+
+@media (max-width: 800px) {
+  .section-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .activity-section {
+    padding: 4rem 1.25rem;
+  }
+
+  .activity-card {
+    padding: 1.5rem;
+  }
+
+  .activity-meta {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-card {
+    transition: none;
+  }
+
+  .activity-card:hover {
+    transform: none;
+  }
+}

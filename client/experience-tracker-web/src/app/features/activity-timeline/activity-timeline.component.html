@@ -1,0 +1,59 @@
+<section class="activity-section" id="activities">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">THE JOURNEY SO FAR</p>
+      <h2>Recent experiences</h2>
+    </div>
+
+    <p>
+      A collection of opportunities, challenges and experiences
+      throughout the year.
+    </p>
+  </div>
+
+  <div class="activity-list">
+    @for (activity of activities; track activity.id) {
+      <article class="activity-card">
+        <div class="activity-meta">
+          <span class="activity-category">
+            {{ getCategoryName(activity.categoryId) }}
+          </span>
+
+          <time [attr.datetime]="activity.activityDate">
+            {{ activity.activityDate | date: 'd MMMM yyyy' }}
+          </time>
+        </div>
+
+        <h3>{{ activity.title }}</h3>
+
+        <p class="activity-description">
+          {{ activity.description }}
+        </p>
+
+        <p class="activity-outcome">
+          <strong>Outcome:</strong> {{ activity.outcome }}
+        </p>
+
+        @if (activity.evidenceUrl) {
+          <a
+            class="evidence-link"
+            [href]="activity.evidenceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View supporting evidence
+          </a>
+        }
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <h3>The journey is about to begin.</h3>
+
+        <p>
+          Activities and experiences will appear here as they are
+          recorded throughout the challenge.
+        </p>
+      </div>
+    }
+  </div>
+</section>
